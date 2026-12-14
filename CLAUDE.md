@@ -14,8 +14,9 @@ of `README.md` instead.
 A small Node.js CLI (zero runtime dependencies) that:
 
 1. Finds worktrees by walking gwq's base directory, ghq roots for the
-   `.claude/worktrees` inside their repositories, `~/.herdr/worktrees`, and
-   `$CODEX_HOME/worktrees` (default `~/.codex/worktrees`). It supplements these
+   `.claude/worktrees` inside their repositories, `~/.herdr/worktrees`,
+   `$CODEX_HOME/worktrees` (default `~/.codex/worktrees`), and
+   `~/orca/workspaces`. It supplements these
    with `gwq list -g --json` only if the gwq base directory cannot be walked. With
    `--local` it asks `git worktree list --porcelain` instead.
 2. Picks one worktree — interactively via `fzf`, or non-interactively via
@@ -389,6 +390,17 @@ whole-command `--list` runs had median 196.5ms against 224.5ms before the
 change. These measurements include startup and dependency checks, and do not
 prove a speedup or an isolated discovery cost.
 
+### I7g. Orca is another discovery root
+
+`orcaRoot()` is `~/orca/workspaces`; Orca puts a linked worktree at
+`<root>/<repo>/<workspace>`, where the workspace name is free text (often
+Japanese) unrelated to the branch. It shares Codex's canonical-prefix labelling
+so a gwq basedir that contains it still reports `orca`.
+
+`<root>/.orca-preparing/<id>` holds real worktrees Orca stages before they
+become a workspace. Global discovery skips them; `--local` still lists them,
+because git does.
+
 ### I8. The branch name comes from git, not from the path
 
 `feat/login` is checked out in a directory named `feat-login`. The slug is
@@ -444,7 +456,7 @@ Selection:
   "branch":        "<ref name, may contain slashes>",
   "commit":        "<full commit hash>",
   "isMain":        true | false,
-  "source":        "gwq" | "claude" | "herdr" | "codex" | "other",
+  "source":        "gwq" | "claude" | "herdr" | "codex" | "orca" | "other",
   "matches":       <number of candidates the query matched>
 }
 ```

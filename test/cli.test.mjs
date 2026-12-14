@@ -725,7 +725,7 @@ test('an unknown --source value is E_VALIDATION and names the valid ones', () =>
   const e = jsonLine(r.stderr).error;
   assert.equal(e.code, 'E_VALIDATION');
   assert.match(e.message, /jujutsu/);
-  assert.match(e.message, /gwq \| claude \| herdr \| codex \| other \| all/);
+  assert.match(e.message, /gwq \| claude \| herdr \| codex \| orca \| other \| all/);
 });
 
 test('--source with a query that filters everything out is E_NO_MATCH', (t) => {
@@ -929,6 +929,42 @@ test('Codex unreadable root is skipped while gwq remains usable', (t) => {
     chmodSync(root, 0o700);
   }
 });
+
+// Orca puts a linked worktree at ~/orca/workspaces/<repo>/<workspace>; the
+// workspace name is free text and says nothing about the branch.
+for (const basedir of ['separate', 'home']) {
+  test(`Orca workspaces are discovered, filtered and labelled (gwq basedir: ${basedir})`, (t) => {
+    const home = realpathSync(mkdtempSync(join(tmpdir(), 'gwqcd-orca-')));
+    t.after(() => rmSync(home, { recursive: true, force: true }));
+    const fx = repoAt(home, { repoRel: 'ghq/host/o/repo', worktreeRel: 'orca/workspaces/repo/ワークスペース' });
+    const base = basedir === 'home' ? home : join(home, 'worktrees');
+    mkdirSync(join(home, 'worktrees'), { recursive: true });
+    const shims = homeShim({ base, ghqRoot: join(home, 'ghq') });
+    t.after(() => rmSync(shims, { recursive: true, force: true }));
+    const cli = (args) => run(args, { shims, cwd: fx.repo, env: { HOME: home } });
+    // Orca's staging area for spare worktrees is not a workspace.
+    const r0 = spawnSync('git', ['-C', fx.repo, 'worktree', 'add', '-q', '--detach',
+      join(home, 'orca/workspaces/.orca-preparing/spare')], {
+      encoding: 'utf8',
+      env: { ...process.env, HOME: home, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
+    });
+    assert.equal(r0.status, 0, r0.stderr);
+    for (const flags of [[], ['--source', 'orca']]) {
+      const r = cli(['--list', '--json', ...flags]);
+      assert.equal(r.status, 0, r.stderr);
+      assert.deepEqual(JSON.parse(r.stdout).worktrees.map((w) => [w.path, w.branch, w.source]),
+        [[fx.worktree, 'feat/one', 'orca']]);
+    }
+    const local = cli(['--local', '--list', '--json', '--source', 'orca']);
+    assert.equal(local.status, 0, local.stderr);
+    assert.ok(JSON.parse(local.stdout).worktrees.some((w) => w.path === fx.worktree));
+    const quiet = cli(['--quiet', '--source', 'orca', 'ワークスペース']);
+    assert.equal(quiet.status, 0, quiet.stderr);
+    assert.equal(quiet.stdout, fx.worktree + '\n');
+    const excluded = cli(['--list', '--source', 'gwq']);
+    assert.equal(excluded.status, 2);
+  });
+}
 
 // ── overlapping roots, and more than one ghq root ────────────────────────────
 //
