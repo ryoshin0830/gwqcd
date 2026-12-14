@@ -2,7 +2,7 @@
 
 Pick a git worktree with [fzf](https://github.com/junegunn/fzf) and `cd` into it — the ones
 [gwq](https://github.com/d-kuro/gwq), `claude -w`,
-[herdr](https://herdr.dev), and Codex App make.
+[herdr](https://herdr.dev), Codex App, and Orca make.
 
 ```console
 $ gwqcd
@@ -75,6 +75,9 @@ and Node >= 20.12. **No `jq`.** `ghq` is optional — see below.
 | `codex` | `$CODEX_HOME/worktrees/<id>/<repo>` (default `~/.codex/worktrees`) | Codex App |
 | `orca` | `~/orca/workspaces/<repo>/<workspace>` | Orca |
 | `other` | anywhere else | only ever seen with `--local` |
+
+The Orca root is fixed at `~/orca/workspaces`; Orca's workspace location
+setting is not read, so use `--local` for workspaces moved elsewhere.
 
 `--source` takes a comma-separated list, so `--source claude,herdr,codex,orca`
 selects all discovered agent worktrees. Use `--source codex` for Codex alone.

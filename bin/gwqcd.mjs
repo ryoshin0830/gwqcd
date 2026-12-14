@@ -52,7 +52,8 @@ WHERE IT LOOKS
            and inside every worktree found above — what \`claude -w\` creates
   herdr    ~/.herdr/worktrees/<repo>/…
   codex    $CODEX_HOME/worktrees/<id>/<repo> (default: ~/.codex/worktrees)
-  orca     ~/orca/workspaces/<repo>/<workspace>
+  orca     ~/orca/workspaces/<repo>/<workspace> (fixed; Orca's workspace
+           location setting is not read — use --local elsewhere)
 
   ghq is optional: roots fall back to $GHQ_ROOT, then ~/ghq. All discovered
   worktrees are also peeked for .claude/worktrees. A repository somewhere else

@@ -957,7 +957,10 @@ for (const basedir of ['separate', 'home']) {
     }
     const local = cli(['--local', '--list', '--json', '--source', 'orca']);
     assert.equal(local.status, 0, local.stderr);
-    assert.ok(JSON.parse(local.stdout).worktrees.some((w) => w.path === fx.worktree));
+    const localRows = JSON.parse(local.stdout).worktrees;
+    assert.ok(localRows.some((w) => w.path === fx.worktree));
+    // git knows the staged spare, so --local still reports it (I7g).
+    assert.ok(localRows.some((w) => w.path.endsWith(join('.orca-preparing', 'spare')) && w.source === 'orca'));
     const quiet = cli(['--quiet', '--source', 'orca', 'ワークスペース']);
     assert.equal(quiet.status, 0, quiet.stderr);
     assert.equal(quiet.stdout, fx.worktree + '\n');
