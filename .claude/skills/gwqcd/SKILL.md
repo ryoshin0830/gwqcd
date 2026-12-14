@@ -6,7 +6,8 @@ description: >
   covering gwq worktrees, the ones `claude -w` puts at
   <repo>/.claude/worktrees/<slug>, and the ones herdr puts under
   ~/.herdr/worktrees, plus Codex App worktrees under $CODEX_HOME/worktrees
-  (default ~/.codex/worktrees). Use this skill when work must happen in a worktree that
+  (default ~/.codex/worktrees) and Orca worktrees under ~/orca/workspaces.
+  Use this skill when work must happen in a worktree that
   already exists — not for creating worktrees, cloning repositories, or
   locating a main clone.
 when_to_use: |
@@ -37,6 +38,7 @@ allowed-tools: Bash
 | `claude` | `<repo>/.claude/worktrees/<slug>` | `claude -w` |
 | `herdr` | `~/.herdr/worktrees/<repo>/<slug>` | herdr |
 | `codex` | `$CODEX_HOME/worktrees/<id>/<repo>` (default `~/.codex/worktrees`) | Codex App |
+| `orca` | `~/orca/workspaces/<repo>/<workspace>` | Orca |
 | `other` | anywhere else | only seen with `--local` |
 
 Nonempty `CODEX_HOME` overrides `~/.codex`; `~/…` is expanded. Missing roots
@@ -148,7 +150,7 @@ path can run commands against the wrong branch.
 
 ## An agent worktree is somebody else's workspace
 
-A `source` of `claude`, `herdr`, or `codex` means that worktree was handed to another
+A `source` of `claude`, `herdr`, `codex`, or `orca` means that worktree was handed to another
 agent session. Running commands there, and especially committing there,
 collides with work in progress that is not yours.
 
@@ -158,7 +160,7 @@ When you need a worktree to *work in*, ask for one that is not an agent's:
 gwqcd --json --source gwq <query>
 ```
 
-Read a `claude`, `herdr`, or `codex` worktree when the user asked about that specific
+Read a `claude`, `herdr`, `codex`, or `orca` worktree when the user asked about that specific
 one — "what is the drifting-giggling-pond agent doing?" is a fair question.
 Do not adopt it as your own working directory unless the user says so.
 
@@ -200,7 +202,7 @@ On `E_NO_MATCH`, the worktree does not exist yet. Say so and offer `gwqpull`
 - Call `gwqcd` without `--json` and try to parse the box output.
 - Treat a `matches > 1` result as a confirmed choice.
 - Infer the branch from the directory name instead of reading `branch`.
-- Start working in a `source` of `claude`, `herdr`, or `codex` without being asked to.
+- Start working in a `source` of `claude`, `herdr`, `codex`, or `orca` without being asked to.
 - Run `gwqcd --init` to modify the user's shell config without being asked.
 - Run `gwq remove` / `git worktree remove` as a follow-up. Deleting a worktree
   can destroy uncommitted work; that is the user's call.

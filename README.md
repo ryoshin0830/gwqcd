@@ -2,7 +2,7 @@
 
 Pick a git worktree with [fzf](https://github.com/junegunn/fzf) and `cd` into it — the ones
 [gwq](https://github.com/d-kuro/gwq), `claude -w`,
-[herdr](https://herdr.dev), and Codex App make.
+[herdr](https://herdr.dev), Codex App, and Orca make.
 
 ```console
 $ gwqcd
@@ -73,9 +73,13 @@ and Node >= 20.12. **No `jq`.** `ghq` is optional — see below.
 | `claude` | `<repo>/.claude/worktrees/<slug>` | `claude -w` |
 | `herdr` | `~/.herdr/worktrees/<repo>/<slug>` | `herdr worktree create` |
 | `codex` | `$CODEX_HOME/worktrees/<id>/<repo>` (default `~/.codex/worktrees`) | Codex App |
+| `orca` | `~/orca/workspaces/<repo>/<workspace>` | Orca |
 | `other` | anywhere else | only ever seen with `--local` |
 
-`--source` takes a comma-separated list, so `--source claude,herdr,codex`
+The Orca root is fixed at `~/orca/workspaces`; Orca's workspace location
+setting is not read, so use `--local` for workspaces moved elsewhere.
+
+`--source` takes a comma-separated list, so `--source claude,herdr,codex,orca`
 selects all discovered agent worktrees. Use `--source codex` for Codex alone.
 
 Codex discovery uses a nonempty `CODEX_HOME` when set (including `~/…`),
@@ -154,7 +158,7 @@ gwqcd [options] [<query>]
 | `--query <q>` | initial fzf query (same as the positional) |
 | `--local` | only the current repository's worktrees (default: all) |
 | `--no-main` | hide main worktrees, leaving only linked ones |
-| `--source <list>` | comma-separated `gwq` \| `claude` \| `herdr` \| `codex` \| `other` \| `all` (default: `all`) |
+| `--source <list>` | comma-separated `gwq` \| `claude` \| `herdr` \| `codex` \| `orca` \| `other` \| `all` (default: `all`) |
 | `--list` | print every candidate instead of picking one |
 | `--json` | stdout = 1-line JSON, never opens the fzf UI |
 | `--quiet` | stdout = path only |
@@ -194,7 +198,7 @@ directory `drifting-giggling-pond` for a branch called
 their `branch` is `""`, while `commit` is the actual Git commit hash.
 
 `source` names the tool whose convention created the worktree. A `claude`,
-`herdr`, or `codex` worktree was handed to another agent session, so `--source gwq` is the
+`herdr`, `codex`, or `orca` worktree was handed to another agent session, so `--source gwq` is the
 safer request when you need somewhere to work.
 
 `matches` tells you whether the query was unique — `> 1` means the best-scoring
